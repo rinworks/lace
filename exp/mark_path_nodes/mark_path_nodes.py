@@ -30,6 +30,12 @@ def as_path(shape):
         path = inkex.PathElement.arc(shape.center, rx, ry, pathonly=True)
     else:
         path = shape.to_path_element()
+        if isinstance(shape, inkex.Rectangle) and (shape.rx or shape.ry):
+            # inkex leaves zero-length edges where adjacent corner arcs meet.
+            path.path = inkex.Path([
+                cmd.command for cmd in path.path.proxy_iterator()
+                if cmd.letter not in "Ll" or cmd.end_point != cmd.previous_end_point
+            ])
     for key, value in shape.attrib.items():
         if key not in LENGTHS and key != "points":
             path.set(key, value)

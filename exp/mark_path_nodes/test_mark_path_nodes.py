@@ -61,6 +61,25 @@ class MarkPathNodesTest(unittest.TestCase):
         self.assertEqual(centers(dots), [(0, 0), (8, 0), (8, 9), (0, 9)])
         self.assertEqual(other.get("id"), "other")
 
+    def test_rounded_rectangle_nodes(self):
+        for rx, ry, count in [(5, 5, 8), (15, 5, 6), (5, 10, 6), (16, 10, 4)]:
+            with self.subTest(rx=rx, ry=ry):
+                effect = load_effect(
+                    f'<rect id="r" width="30" height="20" rx="{rx}" ry="{ry}"/>', "r")
+                effect.effect()
+                path, dots = effect.svg
+                self.assertEqual(len(dots), count)
+                self.assertEqual(len(set(centers(dots))), count)
+                self.assertEqual(len(path.path), count + 2)  # final arc and close return to start
+
+    def test_existing_path_keeps_coincident_nodes(self):
+        d = "M0 0 L0 0 L5 5"
+        effect = load_effect(f'<path id="p" d="{d}"/>', "p")
+        effect.effect()
+        path, dots = effect.svg
+        self.assertEqual(path.get("d"), d)
+        self.assertEqual(centers(dots), [(0, 0), (0, 0), (5, 5)])
+
     def test_unsupported_geometry_is_left_intact(self):
         for shape in ['<rect id="r" width="50%" height="10"/>',
                       '<line id="r" x2="1em"/>', '<polygon id="r"/>',
