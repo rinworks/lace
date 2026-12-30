@@ -18,4 +18,7 @@ Basic effect extension example from [Inkscape](https://inkscape.gitlab.io/extens
 *stroke_parity_extension*
 A path modifying extension that colors a path one of two colors. Demonstrates the use of input parameters and filtering and modifying PathElement.
 
+*[mark_path_nodes](mark_path_nodes/)*
+Converts a selected shape to a path and marks its nodes with a separate group of dots.
+
 
