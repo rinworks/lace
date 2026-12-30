@@ -22,6 +22,12 @@ def as_path(shape):
         if not length or length[1] not in inkex.units.CONVERSIONS:
             raise inkex.AbortExtension("Use absolute lengths or convert to a path first.")
 
+    if isinstance(shape, inkex.Rectangle):
+        if min(shape.width, shape.height) <= 0:
+            raise inkex.AbortExtension("Select a rectangle with positive width and height.")
+        if min(shape.rx, shape.ry) < 0:
+            raise inkex.AbortExtension("Rectangle corner radii cannot be negative.")
+
     if isinstance(shape, (inkex.Circle, inkex.Ellipse)):
         # Match Inkscape's Object to Path (four quarter arcs, not two arcs).
         rx, ry = shape.rxry()

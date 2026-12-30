@@ -72,6 +72,30 @@ class MarkPathNodesTest(unittest.TestCase):
                 self.assertEqual(len(set(centers(dots))), count)
                 self.assertEqual(len(path.path), count + 2)  # final arc and close return to start
 
+    def test_single_positive_radius_matches_inkscape(self):
+        # Inkscape 1.4 uses the positive radius for both axes in these cases.
+        for radii in ('rx="4"', 'ry="4"', 'rx="4" ry="0"', 'rx="0" ry="4"'):
+            with self.subTest(radii=radii):
+                effect = load_effect(
+                    f'<rect id="r" width="40" height="20" {radii}/>', "r")
+                effect.effect()
+                self.assertEqual(centers(effect.svg[1]), [
+                    (4, 0), (36, 0), (40, 4), (40, 16),
+                    (36, 20), (4, 20), (0, 16), (0, 4)])
+
+    def test_invalid_rectangle_is_left_intact(self):
+        for dimensions in ('width="40"', 'height="20"',
+                           'width="0" height="20"', 'width="40" height="0"',
+                           'width="-1" height="20"', 'width="40" height="-1"',
+                           'width="40" height="20" rx="-4"',
+                           'width="40" height="20" ry="-2px"'):
+            with self.subTest(dimensions=dimensions):
+                effect = load_effect(f'<rect id="r" {dimensions}/>', "r")
+                before = effect.svg.tostring()
+                with self.assertRaises(inkex.AbortExtension):
+                    effect.effect()
+                self.assertEqual(effect.svg.tostring(), before)
+
     def test_existing_path_keeps_coincident_nodes(self):
         d = "M0 0 L0 0 L5 5"
         effect = load_effect(f'<path id="p" d="{d}"/>', "p")
